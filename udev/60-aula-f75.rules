@@ -1,0 +1,10 @@
+# AULA F75 Max: give the logged-in user access to the keyboard's hidraw nodes
+# (wired 0c45:800a and 2.4 GHz dongle 05ac:024f), and sync the clock on plug-in.
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="0c45", ATTRS{idProduct}=="800a", TAG+="uaccess"
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="05ac", ATTRS{idProduct}=="024f", TAG+="uaccess"
+
+# Clock sync: fire once per plug-in, on the command interface (input3), 2 s after it appears.
+# Two rules because one rule's ATTRS keys must all match the same parent device, and
+# bInterfaceNumber lives on the USB interface while idVendor lives on the USB device.
+ACTION=="add", SUBSYSTEM=="hidraw", ATTRS{bInterfaceNumber}=="03", ENV{AULA_IFACE3}="1"
+ACTION=="add", SUBSYSTEM=="hidraw", ENV{AULA_IFACE3}=="1", ATTRS{idVendor}=="0c45", ATTRS{idProduct}=="800a", RUN+="/usr/bin/systemd-run --no-block --on-active=2 /usr/local/bin/aula sync-time"
