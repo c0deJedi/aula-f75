@@ -199,9 +199,12 @@ def encode_image(path, fit):
             size = (max(1, round(w * scale)), max(1, round(h * scale)))
             scaled = rgba.resize(size, Image.LANCZOS)
             canvas.paste(scaled, ((SCREEN - size[0]) // 2, (SCREEN - size[1]) // 2), scaled)
-        frames.append(canvas)
-        delay_ms = min(max(frame.info.get("duration") or 100, DELAY_MS[0]), DELAY_MS[1])
-        delays.append(round(delay_ms / 2))  # device unit is 2 ms
+        # The firmware caps one frame at 500 ms, so longer holds repeat the frame.
+        duration = max(frame.info.get("duration") or 100, DELAY_MS[0])
+        repeats = -(-duration // DELAY_MS[1])
+        for _ in range(min(repeats, MAX_FRAMES - len(frames))):
+            frames.append(canvas)
+            delays.append(round(duration / repeats / 2))  # device unit is 2 ms
 
     payload_len = HEADER_LEN + len(frames) * FRAME_BYTES
     chunks = -(-payload_len // CHUNK_LEN)
