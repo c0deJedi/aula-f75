@@ -4,6 +4,8 @@ Command-line control for the AULA F75 Max keyboard on Linux. One Python file, no
 
 > **Use at your own risk.** This is an unofficial tool, not affiliated with or endorsed by AULA or Epomaker. It talks to the keyboard with reverse-engineered commands and comes with no warranty (see the MIT licence of the projects it builds on). Screen glitches in image mode come from the keyboard itself, not this tool; report those to AULA.
 
+Also works with the EPOMAKER x Aula F75 (USB ID `0c45:80b1`), reported in issue #1.
+
 ## What works over which link
 
 | Command | USB-C cable | 2.4 GHz dongle | Bluetooth |

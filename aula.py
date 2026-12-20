@@ -15,8 +15,9 @@ import select
 import sys
 import time
 
-WIRED = (0x0C45, 0x800A)
-DONGLE = (0x05AC, 0x024F)
+# USB-C IDs seen so far: AULA F75 Max (800a), EPOMAKER x Aula F75 (80b1, issue #1).
+WIRED = ((0x0C45, 0x800A), (0x0C45, 0x80B1))
+DONGLE = ((0x05AC, 0x024F),)
 WIRED_COMMAND_PAGE = 0xFF13
 WIRED_RAW_PAGE = 0xFF68
 DONGLE_RAW_PAGE = 0xFF60
@@ -84,7 +85,7 @@ def endpoints():
 
 def find(ids, page):
     for path, _bus, vid, pid, _name, pages in endpoints():
-        if (vid, pid) == ids and page in pages:
+        if (vid, pid) in ids and page in pages:
             return path
     return None
 
@@ -305,7 +306,7 @@ def rgb(mode, color, brightness, speed, direction, colorful):
 
 def cmd_list(_args):
     for path, bus, vid, pid, name, pages in endpoints():
-        if (vid, pid) in (WIRED, DONGLE):
+        if (vid, pid) in WIRED + DONGLE:
             via = {3: "usb", 5: "bluetooth"}.get(bus, f"bus {bus}")
             print(f"{path:14} {via:10} {vid:04x}:{pid:04x} {name:22} pages {' '.join(f'{p:04x}' for p in pages)}")
 
